@@ -1804,6 +1804,8 @@
   "474db3fce8eb73f9": "Uppdateringar",
   "09f80834666668e9": "Sök efter leverantörsuppdateringar",
   "a3835242b9d3f31e": "Sök efter nyare versioner av installerade leverantörs-CLI:er och hämta uppdateringar av modellkatalogen. När det är avstängt visas nya modeller kanske inte.",
+  "56862132dff89e2d": "Använd alltid de senaste modellerna",
+  "9c97003c849f9513": "Byter standardmodeller och befintliga trådar till den senaste versionen av sin modell, nu och vid varje ny version. Trådar som arbetar byter när de är klara.",
   "c215cdcdd8d10f69": "Fortsätt efter omstart",
   "cc219dda86f357ab": "Återuppta avbrutna trådar efter en uppdatering eller omstart.",
   "ed2b58aa84b4ca1c": "Håll vaken medan agenter arbetar",

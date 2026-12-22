@@ -7,6 +7,7 @@ import {
   ProviderInstanceId,
   type ProviderOptionDescriptor,
   type ProviderOptionSelection,
+  type ServerProviderModel,
 } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -382,6 +383,61 @@ export function isClaudeUltrathinkPrompt(text: string | null | undefined): boole
 
 export function codexModelFamily(slug: string): string {
   return slug.startsWith("openai.gpt-") ? slug.slice("openai.".length) : slug;
+}
+
+/**
+ * A slug split into its version and the line that version belongs to: `claude-opus-5-6` is 5.6 of
+ * `claude-opus-*`. Sizes (`120b`) and dates (`20251001`) are part of the line, not versions.
+ */
+function parseModelVersion(slug: string) {
+  const start = slug.lastIndexOf("/") + 1;
+  const match = /(?<![\d.])\d{1,3}(?:[.-]\d{1,3})*(?![a-z\d]|\.\d)/i.exec(slug.slice(start));
+  if (!match) return null;
+  const index = start + match.index;
+  return {
+    line: `${slug.slice(0, index)}*${slug.slice(index + match[0].length)}`.toLowerCase(),
+    version: match[0].split(/[.-]/).map(Number),
+  };
+}
+
+function compareModelVersions(left: ReadonlyArray<number>, right: ReadonlyArray<number>): number {
+  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
+    const difference = (left[index] ?? 0) - (right[index] ?? 0);
+    if (difference !== 0) return difference;
+  }
+  return 0;
+}
+
+type VersionedModel = Pick<ServerProviderModel, "slug" | "aliases" | "isCustom" | "isLegacy">;
+
+/** The newest offered model of each line. A model whose slug has no version has no line. */
+export function newestModelByLine<Model extends VersionedModel>(
+  models: ReadonlyArray<Model>,
+): ReadonlyMap<string, Model> {
+  const newest = new Map<string, { model: Model; version: ReadonlyArray<number> }>();
+  for (const model of models) {
+    if (model.isCustom || model.isLegacy) continue;
+    const parsed = parseModelVersion(model.slug);
+    if (!parsed) continue;
+    const current = newest.get(parsed.line);
+    if (current && compareModelVersions(parsed.version, current.version) <= 0) continue;
+    newest.set(parsed.line, { model, version: parsed.version });
+  }
+  return new Map([...newest].map(([line, { model }]) => [line, model]));
+}
+
+/** The newest model of the same line, or null when `slug` is already it or has no line. */
+export function resolveNewerModel<Model extends VersionedModel>(
+  slug: string,
+  models: ReadonlyArray<Model>,
+): Model | null {
+  if (models.some((model) => model.slug === slug && model.isCustom)) return null;
+  // A dated alias such as `claude-haiku-4-5-20251001` belongs to the line of its model.
+  const aliased = models.find((model) => model.aliases?.includes(slug));
+  const parsed = parseModelVersion(aliased?.slug ?? slug);
+  const newest = parsed && newestModelByLine(models).get(parsed.line);
+  const version = newest && parseModelVersion(newest.slug)?.version;
+  return parsed && version && compareModelVersions(version, parsed.version) > 0 ? newest : null;
 }
 
 export function formatModelSlugName(slug: string): string {

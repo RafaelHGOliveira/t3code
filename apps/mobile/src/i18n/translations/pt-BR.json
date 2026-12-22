@@ -1804,6 +1804,8 @@
   "474db3fce8eb73f9": "Atualizações",
   "09f80834666668e9": "Verificar atualizações dos provedores",
   "a3835242b9d3f31e": "Verifica se há versões mais novas dos CLIs de provedores instalados e busca atualizações do catálogo de modelos. Quando desativado, novos modelos podem não aparecer.",
+  "56862132dff89e2d": "Usar sempre os modelos mais recentes",
+  "9c97003c849f9513": "Muda os modelos padrão e as threads existentes para a versão mais nova do modelo de cada um, agora e a cada lançamento. Threads em execução mudam quando terminarem.",
   "c215cdcdd8d10f69": "Continuar após reiniciar",
   "cc219dda86f357ab": "Retoma as threads interrompidas após uma atualização ou reinicialização.",
   "ed2b58aa84b4ca1c": "Manter ativo enquanto os agentes trabalham",
