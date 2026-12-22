@@ -100,6 +100,7 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
   const automaticModel =
     targets.length > 0 &&
     targets.every((candidate) => candidate.settings.defaultModelSelection === null);
+  const mixedFollowLatest = useScopedSettingsMixed(["followLatestModels"]);
   const mixedFallback = useScopedSettingsMixed(["fallbackModelSelection"]);
   const fallbackSelection = settings.fallbackModelSelection ?? selection;
   const fallbackEntry = entries.find((entry) => entry.instanceId === fallbackSelection?.instanceId);
@@ -360,6 +361,32 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
     />
   ) : null;
 
+  const followLatestRow = !isProjectScope ? (
+    <SettingsRow
+      serverScoped
+      settingKeys={["followLatestModels"]}
+      mixed={mixedFollowLatest}
+      {...searchableSetting("follow-latest-models")}
+      description={gt`Switch the models above and existing threads to the newest version of their model, now and at each release. Working threads switch once they finish.`}
+      resetAction={
+        settings.followLatestModels ? (
+          <SettingResetButton
+            ariaLabel={gt`Reset following the latest models to default`}
+            onClick={() => updateSettings({ followLatestModels: false })}
+          />
+        ) : null
+      }
+      control={
+        <Switch
+          aria-label={gt`Follow the latest models`}
+          mixed={mixedFollowLatest}
+          checked={mixedFollowLatest ? false : settings.followLatestModels}
+          onCheckedChange={(enabled) => updateSettings({ followLatestModels: enabled })}
+        />
+      }
+    />
+  ) : null;
+
   return (
     <SettingsSection
       id={category === "source-control" ? "source-control-defaults" : "project-defaults"}
@@ -369,12 +396,14 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
         <>
           {modelRow}
           {fallbackRow}
+          {followLatestRow}
           {workspaceRow}
         </>
       ) : category === "general" ? (
         <>
           {modelRow}
           {fallbackRow}
+          {followLatestRow}
           <SettingsRow
             serverScoped
             settingKeys={["defaultRuntimeMode"]}

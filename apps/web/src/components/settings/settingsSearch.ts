@@ -363,6 +363,14 @@ const SETTINGS_SEARCH_ITEMS = [
     environmentOnly: true,
   },
   {
+    id: "follow-latest-models",
+    title: msg("Follow the latest models"),
+    to: "/settings/threads",
+    scope: "environment-defaults",
+    searchTerms: [msg("newest model version release upgrade automatic switch threads")],
+    environmentOnly: true,
+  },
+  {
     id: "default-permissions",
     title: msg("Permissions"),
     to: "/settings/threads",

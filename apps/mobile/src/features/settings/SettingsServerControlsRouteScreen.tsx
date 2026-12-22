@@ -683,6 +683,21 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                   />
                   <View className="border-t border-border-subtle">
                     <SettingsSwitchRow
+                      icon="arrow.up.circle"
+                      label={gt`Follow the latest models`}
+                      subtitle={managedSubtitle(
+                        "followLatestModels",
+                        projectSelected
+                          ? gt`Environment-wide setting. Select All projects to change it.`
+                          : gt`Switch default models and existing threads to the newest version of their model, now and at each release. Working threads switch once they finish.`,
+                      )}
+                      value={uniform("followLatestModels")}
+                      disabled={disabledFor("followLatestModels")}
+                      onValueChange={(value) => write({ followLatestModels: value })}
+                    />
+                  </View>
+                  <View className="border-t border-border-subtle">
+                    <SettingsSwitchRow
                       icon="arrow.uturn.forward"
                       label={gt`Continue after restart`}
                       subtitle={managedSubtitle(

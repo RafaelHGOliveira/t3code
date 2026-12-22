@@ -976,6 +976,7 @@ function MaintenanceSections(props: {
   readonly toggle: (
     key:
       | "enableProviderUpdateChecks"
+      | "followLatestModels"
       | "continueThreadsAfterServerUpdate"
       | "keepAwakeWhileAgentsWork",
     title: string,
@@ -1012,6 +1013,15 @@ function MaintenanceSections(props: {
           m(
             msg(
               "Check installed provider CLIs for newer versions and fetch model catalog updates. When off, new models may not appear.",
+            ),
+          ),
+        )}
+        {props.toggle(
+          "followLatestModels",
+          m(msg("Follow the latest models")),
+          m(
+            msg(
+              "Switch default models and existing threads to the newest version of their model, now and at each release. Working threads switch once they finish.",
             ),
           ),
         )}

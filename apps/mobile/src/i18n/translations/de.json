@@ -1832,6 +1832,8 @@
   "474db3fce8eb73f9": "Updates",
   "09f80834666668e9": "Anbieter-Updates prüfen",
   "a3835242b9d3f31e": "Installierte Anbieter-CLIs auf neuere Versionen prüfen und Aktualisierungen des Modellkatalogs abrufen. Wenn aus, erscheinen neue Modelle eventuell nicht.",
+  "56862132dff89e2d": "Immer die neuesten Modelle verwenden",
+  "9c97003c849f9513": "Stellt Standardmodelle und bestehende Threads auf die neueste Version ihres Modells um, jetzt und bei jeder neuen Version. Laufende Threads wechseln, sobald sie fertig sind.",
   "c215cdcdd8d10f69": "Nach Neustart fortsetzen",
   "cc219dda86f357ab": "Unterbrochene Threads nach einem Update oder Neustart fortsetzen.",
   "ed2b58aa84b4ca1c": "Wach halten, während Agenten arbeiten",

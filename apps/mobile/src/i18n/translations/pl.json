@@ -1814,6 +1814,8 @@
   "474db3fce8eb73f9": "Aktualizacje",
   "09f80834666668e9": "Sprawdzaj aktualizacje dostawców",
   "a3835242b9d3f31e": "Sprawdzaj nowsze wersje zainstalowanych CLI dostawców i pobieraj aktualizacje katalogu modeli. Gdy wyłączone, nowe modele mogą się nie pojawiać.",
+  "56862132dff89e2d": "Zawsze używaj najnowszych modeli",
+  "9c97003c849f9513": "Przełącza modele domyślne i istniejące wątki na najnowszą wersję ich modelu, teraz i przy każdym wydaniu. Pracujące wątki przełączą się po zakończeniu.",
   "c215cdcdd8d10f69": "Kontynuuj po ponownym uruchomieniu",
   "cc219dda86f357ab": "Wznawiaj przerwane wątki po aktualizacji lub ponownym uruchomieniu.",
   "ed2b58aa84b4ca1c": "Nie usypiaj, gdy pracują agenci",

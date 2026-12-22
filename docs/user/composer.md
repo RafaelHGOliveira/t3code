@@ -58,6 +58,7 @@ Mobile keeps local copies of draft attachments so you can preview them and queue
 ## Custom models and defaults
 
 - **Remembered defaults**: T3 Code remembers your last provider, model, and options for new threads. A project's configured model overrides this. Leaving reasoning level or service tier unset uses the provider's default.
+- **Follow the latest models**: Turn this on in **Settings → Threads** (on mobile, **Settings → Maintenance**) to move default models and existing threads, settled ones included, to the newest version of the same model, such as Opus 5.5 to Opus 5.6. They move as soon as you turn it on and again at each release; turning it off does not move them back. If you pick an older model afterwards, it stays until the next release or until you turn the setting off and on again. Subagent and archived threads, scheduled tasks, custom models, models you hid, and the separate models for text generation, source control writing, review guides, and voice cleanup are left alone. A new thread that starts from the model T3 Code remembers, rather than a configured default, also keeps that model until you change it.
 - **Custom models**: Add unlisted models in **Settings → Providers → Models** (web and desktop; not supported for Antigravity, which uses its account catalog).
 - **Rename a built-in model across all clients**: Add an entry in the server's `userdata/settings.json`:
 
