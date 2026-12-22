@@ -42,6 +42,7 @@ const offer = (...slugs: ReadonlyArray<string>) =>
       instanceId,
       driver: "claudeAgent",
       enabled: true,
+      status: "ready",
       models: slugs.map((slug) => ({
         slug,
         name: slug,
@@ -118,6 +119,14 @@ it.effect("follows each release once, waits for busy threads, and keeps later pi
     assert.deepStrictEqual(yield* selection(idle), select("claude-opus-5-5"));
 
     yield* settings.updateSettings({ followLatestModels: true });
+    // An unchecked list can hold models the installed CLI cannot run.
+    const checked = providers;
+    for (const unchecked of [{ modelsIncomplete: true }, { status: "error" as const }]) {
+      providers = checked.map((provider) => ({ ...provider, ...unchecked }));
+      yield* FollowLatestModels.sweep();
+      assert.deepStrictEqual(yield* selection(idle), select("claude-opus-5-5"));
+    }
+    providers = checked;
     yield* FollowLatestModels.sweep();
     assert.deepStrictEqual(yield* selection(idle), select("claude-opus-5-6"));
     assert.deepStrictEqual(yield* selection(busy), select("claude-opus-5-5"));
@@ -162,6 +171,37 @@ it.effect("follows each release once, waits for busy threads, and keeps later pi
     assert.deepStrictEqual(yield* selection(idle), select("claude-opus-6"));
     assert.deepStrictEqual(yield* selection(busy), select("claude-opus-6"));
     assert.deepStrictEqual(yield* defaultModel, select("claude-opus-6"));
+
+    // A thread waiting for one line's release is not moved in a line picked meanwhile.
+    yield* orchestrator.dispatch({
+      type: "message.dispatch",
+      commandId: commandId(),
+      threadId: busy,
+      messageId: MessageId.make("message-2"),
+      text: "Work",
+      attachments: [],
+      dispatchMode: { type: "start_immediately" },
+      createdBy: "user",
+      creationSource: "web",
+    });
+    const secondRunId = (yield* orchestrator.getThreadShell(busy))?.activeRunId;
+    assert(secondRunId);
+    providers = offer("claude-opus-6-1", "claude-sonnet-5-5", "claude-sonnet-5-4");
+    yield* FollowLatestModels.sweep();
+    yield* orchestrator.dispatch({
+      type: "run.interrupt",
+      commandId: commandId(),
+      threadId: busy,
+      runId: secondRunId,
+    });
+    yield* orchestrator.dispatch({
+      type: "thread.model-selection.set",
+      commandId: commandId(),
+      threadId: busy,
+      modelSelection: select("claude-sonnet-5-4"),
+    });
+    yield* FollowLatestModels.sweep();
+    assert.deepStrictEqual(yield* selection(busy), select("claude-sonnet-5-4"));
   }).pipe(
     Effect.provide(
       Layer.mergeAll(

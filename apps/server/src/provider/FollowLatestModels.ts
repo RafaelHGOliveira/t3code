@@ -49,13 +49,19 @@ const isBusy = (thread: OrchestrationV2ThreadShell) =>
   (thread.runningSubagentCount ?? 0) > 0 ||
   (thread.pendingBackgroundTasks?.length ?? 0) > 0;
 
-/** The enabled providers with the models the user has not hidden. */
+/**
+ * The providers whose model list is confirmed, with the models the user has not hidden. Before a
+ * check succeeds, a list can hold models the installed CLI is too old to run.
+ */
 const visibleProviders = (
   providers: ReadonlyArray<ServerProvider>,
   { providerModelPreferences }: ServerSettings,
 ): ReadonlyArray<ServerProvider> =>
   providers
-    .filter(({ enabled }) => enabled)
+    .filter(
+      ({ enabled, status, modelsIncomplete }) =>
+        enabled && status === "ready" && modelsIncomplete !== true,
+    )
     .map((provider) => {
       const hidden = providerModelPreferences?.[provider.instanceId]?.hiddenModels ?? [];
       return {
@@ -113,7 +119,7 @@ export const sweep = Effect.fn("FollowLatestModels.sweep")(function* () {
     const models = providers.find((provider) => provider.instanceId === instanceId)?.models ?? [];
     const kept: Record<string, Array<ThreadId>> = (next[instanceId] = {});
     for (const [slug, threadIds] of Object.entries(releases)) {
-      // A signed-out or disabled provider offers nothing for now, so its threads keep waiting.
+      // A signed-out, disabled or unchecked provider offers nothing yet, so its threads keep waiting.
       const offered = models.some((model) => model.slug === slug);
       kept[slug] = offered ? [] : [...threadIds];
       if (offered) threadIds.forEach((threadId) => waiting.add(threadId));
@@ -177,7 +183,10 @@ export const sweep = Effect.fn("FollowLatestModels.sweep")(function* () {
   for (const listed of threads) {
     if (isDelegatedAppThread(listed)) continue;
     const newer = newerSelection(providers, listed.modelSelection);
-    if (!newer || (!isNewRelease(newer) && !waiting.has(listed.id))) continue;
+    if (!newer) continue;
+    // A waiting thread moved to another line meanwhile was not waiting for that line's release.
+    const awaited = followed[newer.instanceId]?.[newer.model]?.includes(listed.id);
+    if (!isNewRelease(newer) && !awaited) continue;
     const wait = Effect.sync(() => {
       next[newer.instanceId]?.[newer.model]?.push(listed.id);
     });
